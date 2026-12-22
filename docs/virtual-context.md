@@ -1,0 +1,19 @@
+# Virtual context in Relay
+
+## Integration and migration
+
+Back up the database. Apply normal Relay migrations and deploy frontend, API and worker together. No schema change. Existing runs use empty defaults. Install optional backend dependencies with python -m pip install -r requirements-context.txt for the tokenizer and benchmark. Build frontend with npm run build. Merge context.env.example into the existing environment, then restart both services. On rollback drain new jobs first, as old workers cannot read input_refs or chapters.
+
+Set RELAY_CONTEXT_WINDOWS keys to exact Relay model IDs including provider prefix. Replace the wildcard with the smallest verified deployment capacity. The example is illustrative. Supply RELAY_TOKENIZER_FILES as a JSON mapping of model IDs to trusted local Hugging Face tokenizer.json paths. Verify the chat template overhead and reasoning reserve on each endpoint before deployment. No automatic vendor discovery. For large runs configure RELAY_CONTEXT_LIMIT (working bytes), RELAY_MAX_TOKENS (cumulative), RELAY_MAX_DECISIONS, RELAY_MAX_STEPS, RELAY_RUN_SECONDS, profile and cost limits separately. Do not raise spending caps just to increase the context window.
+
+## Flow
+
+The worker builds the active view from the current objective, checkpoint, recent turns, scoped recall, skills and catalog. Project and file delivery paths have specialized views. Independent delegated loops receive their own objective, scoped catalog and remaining allowance. CompatibleModel checks the final serialized provider payload after local schema formatting. The guard keeps message order and budgets output plus overhead. UTF-8 estimates are conservative for byte fallback encodings. Optional tokenizer measurements cover serialized JSON rather than hidden provider templates. At 60 percent rank memories and shorten history, at 75 drop older stored previews and tool descriptions, at 85 remove optional passages, turns and memories. A recognizable HTTP context rejection allows one smaller request before any action dispatch. Mandatory overflow fails closed.
+
+L1 is the current payload. L2 is the durable checkpoint with original step indices, dependencies and evidence. L3 uses completed parent turns and sealed 16-step chapters once 24 steps accumulate. Chapters point to original records, never summaries of summaries. L4 ranks scoped recall by terms, small concept groups and position. L5 stores owner/run scoped observations. Manual run JSON accepts an optional document up to two million characters, distinct from mandatory prompt instructions. Read with workspace.observation using id, optional query and character offset. Results page at 4000 characters. Tool results over 1800 bytes are stored up to 16 MiB after upstream tool limits. Treat excerpts as untrusted. Run branches copy input refs and rebuild chapters from originals. Keep observations as long as linked runs are retained. No automatic expiry job is added.
+
+Open Context Inspector in Run activity. Old runs have no gateway metrics. Timing covers the final guard only. Estimates and byte savings differ from provider billing. Child utilization is the latest delegated call.
+
+## Local benchmark
+
+Run python benchmark_context.py in backend. The first tiktoken use may download public ranks. Twelve synthetic requests use alternating letters and digits in already offloadable historical results. At 250000 working bytes the legacy fit alone retained 2643278 serialized bytes. The new guard retained 2918. cl100k_base counted 2640948 versus 780 tokens across JSON packets. This is an intentionally favorable reference substitution case. It excludes storage, retrieval and provider calls. It does not demonstrate sustained autonomous completion, real cost savings or retention of arbitrary facts. Run python -m pytest -q to test integration.

@@ -1,0 +1,2 @@
+# Target
+Use one transactional run record for resumable control, an owner-scoped tool registry, independent model transport, short transactions and durable evidence. A run can release its worker for human input. Unknown outcomes require reconciliation. Keep browser, worker and isolated runner in separate processes. Maintain legacy API fields while introducing richer projections. Long-term targets include team authorization, encrypted object storage, distributed traces and load-tested multi-host workers.
